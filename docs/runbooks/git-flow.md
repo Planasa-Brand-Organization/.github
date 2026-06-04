@@ -1,12 +1,20 @@
 # Git flow lite — runbook
 
-Procedimiento operativo para el modelo de ramas de los proyectos Planasa
-Brand. La doctrina autoritativa la enforza la skill
-`commit-flow` (de `claude-sanbox`); este runbook es
-la versión legible humana del día a día. **Ejecuta las acciones pidiéndoselas
-a Claude en lenguaje natural** — la skill rechaza lo que no encaje.
+Procedimiento operativo **recomendado** para el modelo de ramas de los
+proyectos Planasa Brand. Es una buena práctica, no una obligación: si tu
+proyecto no trabaja con tickets de JIRA, puedes organizar las ramas como
+prefieras siempre que respetes las reglas mínimas (ver
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md)).
 
-## TL;DR
+## Reglas mínimas (siempre)
+
+- **`master`** = código desplegado en **producción**. Sólo recibe merges
+  revisados; nunca se commitea directamente.
+- **`develop`** = rama de **desarrollo / integración**.
+- **Cada versión desplegada a producción se etiqueta** con `vMAJOR.MINOR.PATCH`
+  sobre el commit de `master` que se despliega.
+
+## TL;DR (modelo recomendado)
 
 - **Modelo:** git flow lite, **master-based**.
 - **Long-lived branches:** `master` (producción) + `develop` (vehículo de release).
@@ -16,76 +24,59 @@ a Claude en lenguaje natural** — la skill rechaza lo que no encaje.
 - **Plan B (release parcial):** construye `release/x.y.z` desde `master`,
   mergea sólo las `feature/*` confirmadas, PR `release/x.y.z → master`.
   Resetea `develop` a `master` después.
-- **Skills activas:** `commit-flow` (siempre) + `commit-flow-flutter`
-  (auto-activa si hay `pubspec.yaml`).
-- **Herramientas que usa el modelo:** sólo `git merge --no-ff` y `git pull`.
-  No rebase, no cherry-pick, no squash por defecto.
+- **Herramientas:** sólo `git merge --no-ff` y `git pull`. No rebase,
+  no cherry-pick, no squash por defecto.
 
-## Prefijos JIRA permitidos
+## Nomenclatura de ramas
 
-Lista cerrada (hardcoded en `commit-flow`):
+Con JIRA (recomendado si el proyecto usa tickets):
 
 ```
-BCR | BTS | ID | MAM | GIT
+feature/<JIRA>-<NNN>-<kebab-slug>
+hotfix/<JIRA>-<NNN>-<kebab-slug>
+release/<MAJOR>.<MINOR>.<PATCH>
 ```
 
-Cuando aparezca un proyecto nuevo, hay que añadir el prefijo a la skill.
-Roadmap: sustituir hardcoded por una consulta al Atlassian MCP
-(`mcp__claude_ai_Atlassian_Rovo__authenticate`) que liste proyectos
-accesibles al usuario.
+Prefijos JIRA habituales: `BCR | BTS | ID | MAM | GIT`.
+
+Sin JIRA: usa un nombre descriptivo (`feature/add-customer-export`). Evita
+nombres opacos (`test`, `tmp`, `wip`).
 
 ## Día a día
 
 ### 1. Empezar una feature nueva
 
-> *"empieza el ticket BCR-1234 — añadir empty state al carrito"*
+```bash
+git checkout master
+git pull
+git checkout -b feature/BCR-1234-cart-empty-state   # o nombre descriptivo sin JIRA
+```
 
-`commit-flow` hará:
-1. Validar que `BCR` está en la lista de prefijos permitidos.
-2. Verificar que `HEAD` está en `master` y actualizado; `git pull` si no.
-3. Proponer `feature/BCR-1234-cart-empty-state` y crearla tras tu OK.
-
-Si propones un nombre no conforme, la skill **para y ofrece corrección** —
-nunca renombra silenciosamente.
+Toda rama corta nace de `master` actualizado.
 
 ### 2. Commit de trabajo
 
-> *"haz commit"*
+1. `git status` y `git diff --staged` para revisar qué entra.
+2. Stagea paths explícitos (evita `git add -A` para no commitear secretos).
+3. Mensaje Conventional: `<type>(<scope>): <description> [<JIRA>-<NNN>]`
+   (el sufijo `[JIRA-NNN]` sólo si trabajas con JIRA).
 
-`commit-flow` hará:
-1. `git status` y `git diff --staged`.
-2. Stagear paths explícitos (nunca `git add -A`).
-3. Extraer `BCR-1234` del nombre de rama.
-4. Elegir `<type>` según la naturaleza del cambio (`feat | fix | refactor | docs | …`).
-5. Componer `<type>(<scope>): <description> [BCR-1234]`.
-6. Si `commit-flow-flutter` está activa: correr `dart format --set-exit-if-changed`,
-   `flutter analyze`, y los pattern guards (no `print(` en `lib/`, no `late?`,
-   no `TODO` sin JIRA, no business logic en `build`).
-7. Mostrar el mensaje y commitear.
-8. Footer `Co-Authored-By: Claude` cuando Claude escribió la mayoría
-   sustantiva del cambio.
+Detalle del formato en [`commit-style.md`](../contributing/commit-style.md).
 
 ### 3. Abrir el PR de integración a `develop`
 
-> *"abre PR a develop"*
-
-`commit-flow` delega en la skill `pr-body` (de `claude-sanbox`)
-para redactar el cuerpo. Hará:
-1. Confirmar que la rama está pusheada y trackeando un remoto.
-2. Construir título y descripción (resumen + test plan + link a JIRA).
-3. Target = `develop`.
+```bash
+git push -u origin feature/BCR-1234-cart-empty-state
+gh pr create --base develop
+```
 
 Este es el momento de **integración**. CI/QA valida tu feature junto a sus
 pares. **No es la release.**
 
 ### 4. Preparar una release
 
-> *"prepara la release 1.5.0"*
-
-`commit-flow` preguntará qué camino aplica:
-
 - **Default — todo lo que hay en `develop` va a prod:**
-  PR `develop → master`. Tag `v1.5.0` en `master` tras merge.
+  PR `develop → master`. Tras el merge, etiqueta `v1.5.0` en `master`.
 
 - **Plan B — `develop` contiene features que NO van a este deploy:**
   1. Crear `release/1.5.0` desde el `master` actual.
@@ -93,55 +84,39 @@ pares. **No es la release.**
      limpios porque `release/1.5.0` y cada `feature/*` comparten `master`
      como ancestro).
   3. PR `release/1.5.0 → master`. Tag `v1.5.0`.
-  4. **Tarea pendiente manual:** resetear `develop` a `master` y re-mergear
-     las features aún en vuelo. La skill te lo recuerda; **no** ejecuta el
-     reset automáticamente.
+  4. Resetear `develop` a `master` y re-mergear las features aún en vuelo.
 
 Regla de decisión: *"si `develop` == lo que va a prod → Default; si no →
 Plan B"*.
 
+Recuerda: **toda versión desplegada a producción se etiqueta**.
+
 ### 5. Hotfix urgente
 
-> *"hotfix MAM-9 — el TOTP falla por desfase de reloj"*
-
-`commit-flow` hará:
 1. Crear `hotfix/MAM-9-totp-clock-skew` desde el `master` actual.
-2. Tras tu fix y commit, abrir PR `hotfix/MAM-9-… → master`.
-3. Tras merge, recordarte que hagas **forward-merge `master` → `develop`**
-   para que QA en `develop` refleje producción.
+2. Tras el fix y commit, abrir PR `hotfix/MAM-9-… → master`. Etiqueta el
+   nuevo deploy.
+3. Forward-merge `master → develop` para que QA en `develop` refleje
+   producción.
 
-## Safeguards — lo que las skills rechazan
+## Buenas prácticas
 
-- Branchear desde `develop`, desde otra `feature/*` (excepto stacked
-  declarado), o desde una rama release.
-- Commitear directamente a `master`, `develop`, o `release/*` — todo vía PR.
-- Pushear directamente a `master`, `develop`, o `release/*`.
-- Usar `git add -A` o cualquier staging por defecto catch-all.
-- Renombrar silenciosamente una rama no conforme.
-- Rebasear o cherry-pickear silenciosamente.
-- Editar código para que `dart format` / `flutter analyze` pase sin tu OK.
-
-## Drift warnings que las skills emiten
-
-- `feature/*` con más de **14 días** desde su base en `master` → sugiere
-  rebase sobre el `master` actual (no lo ejecuta automáticamente).
-- Dos `feature/*` abiertas modificando el mismo archivo → aviso de
-  conflicto probable en integración. Sólo informativo.
-- Tras release vía Plan B → recordatorio de resetear `develop` y
-  re-mergear las features aún en vuelo.
+- No branchear desde `develop` ni desde otra `feature/*` (salvo stacked
+  declarado explícitamente).
+- No commitear ni pushear directamente a `master`, `develop` o `release/*`:
+  todo vía PR.
+- No usar `git add -A` por defecto; stagea explícito.
+- No force-push a `master` ni `develop`. `--force-with-lease` es aceptable en
+  tus propias feature branches, con cuidado.
+- `feature/*` con más de ~14 días desde su base en `master`: conviene
+  rebasear sobre el `master` actual antes de integrar.
 
 ## Cuando hay que salirse del modelo
 
-Pide explícitamente y asume el override. Ejemplos:
-
-- *"force push my feature, lo necesito"* → la skill avisa y confirma antes
-  de correr `git push --force-with-lease`.
-- *"haz cherry-pick del commit X a release/1.5.0"* → confirmado manualmente,
-  caso a caso. La skill deja constancia del override en el mensaje
-  (`Cherry-picked-from: <hash>`).
-
-El default es siempre el camino seguro. Los overrides son explícitos y
-visibles en la historia de git.
+Es un modelo recomendado, no una cárcel. Cuando necesites un override
+(force-push, cherry-pick puntual), hazlo de forma explícita y deja constancia
+en el mensaje del commit o del PR. El default es siempre el camino seguro y
+los overrides son visibles en la historia de git.
 
 ## Referencias externas que inspiraron este modelo
 
