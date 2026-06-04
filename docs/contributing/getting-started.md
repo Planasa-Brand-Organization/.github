@@ -1,18 +1,18 @@
-# Tu primera contribución a Planasa Digital Apps
+# Tu primera contribución a Planasa Brand
 
 Guía end-to-end de tu primer Pull Request, desde clonar el repo hasta el
 merge.
 
 > Esta guía es la versión **accionable**. Para la doctrina detallada (qué
 > es Conventional Commits, por qué master-based, qué hace cada ruleset)
-> ver el [git-flow runbook](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/docs/runbooks/git-flow.md)
-> y la [commit-style rule](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/.claude/rules/commit-style.md).
+> ver el [git-flow runbook](../runbooks/git-flow.md)
+> y la [commit-style rule](commit-style.md).
 
 ---
 
 ## 0. Prerequisitos
 
-- Acceso al org `Planasa-Digital-Apps-Organization`. Si no lo tienes,
+- Acceso al org `Planasa-Brand-Organization`. Si no lo tienes,
   pídeselo al equipo de IT.
 - Git configurado con tu email corporativo:
 
@@ -151,11 +151,8 @@ El cuerpo del PR debe incluir:
 
 Tras abrir el PR:
 
-1. **Workflows automáticos** se disparan:
-   - `Flag sensitive paths` etiqueta + comenta si tocaste paths
-     sensibles (`.claude/**`, `CLAUDE.md`, `AGENTS.md`, `.github/**`,
-     `.gitignore`).
-   - (Más workflows según el repo: tests, lint, build, security scans.)
+1. **CI del repo** (si lo tiene configurado): tests, lint, build,
+   security scans según el stack del proyecto.
 
 2. **CODEOWNERS** notifica automáticamente a los reviewers configurados
    para los paths que tocaste.
@@ -204,10 +201,10 @@ manualmente en lugar del botón "Revert".
 
 ### "Required status check is expected"
 
-Falta que un workflow obligatorio termine. Verifica que `Flag sensitive
-paths` y los demás checks hayan corrido (30s-2min típicamente). Si tras
-3 min sigue _expected_, abre la pestaña "Actions" del repo a ver si el
-workflow está failing o queued.
+Falta que un check obligatorio del repo termine. Verifica que los checks
+de CI hayan corrido (30s-2min típicamente). Si tras 3 min sigue
+_expected_, abre la pestaña "Actions" del repo a ver si algún workflow
+está failing o queued.
 
 ### "Pull request requires approval"
 
@@ -235,14 +232,6 @@ con `gh pr edit <NN> --title "<correcto>"`. Si el subject del commit es
 el problema y el PR sigue abierto, haz un commit nuevo arreglando — no
 uses `--amend` para PRs ya pusheadas (chafa la historia que reviewers
 puedan estar mirando).
-
-### El PR no se etiqueta con `area:ai-behavior` y creo que debería
-
-El workflow `Flag sensitive paths` se dispara sólo si los paths
-cambiados matchean el filtro. Verifica con `gh pr view <NN> --json
-files` que tu diff incluye al menos uno de `.claude/**`, `CLAUDE.md`,
-`AGENTS.md`, `.github/**` o `.gitignore`. Si sí, comprueba en la pestaña
-Actions que el workflow corrió.
 
 ---
 

@@ -1,7 +1,7 @@
-# Contribuir a Planasa Digital Apps
+# Contribuir a Planasa Brand
 
 Esta guía aplica a cualquier repositorio de la
-[Planasa Digital Apps Organization](https://github.com/Planasa-Digital-Apps-Organization)
+[Planasa Brand Organization](https://github.com/Planasa-Brand-Organization)
 que no tenga su propio `CONTRIBUTING.md`. Cubre el flujo de PR estándar
 para cambios de código.
 
@@ -20,9 +20,9 @@ ejemplos buenos y errores comunes.
 
 | Tema | ✅ Do | ❌ Don't | Detalle |
 | --- | --- | --- | --- |
-| Ramas | `feature/BCR-1234-add-customer-export` | `feature/customer-export`, `bcr1234`, `marcos/wip`, `dev` | [git-flow runbook](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/docs/runbooks/git-flow.md) |
-| Commits | `feat(api): add customer export endpoint [BCR-1234]` | `Update files`, `WIP`, `feat: export` (sin JIRA) | [commit-style rule](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/.claude/rules/commit-style.md) |
-| PRs | Título igual al subject del commit, base `develop`, `## Test plan` rellenado | PR a `master` directo, sin `## Test plan`, título genérico tipo "Update README" | [git-flow runbook](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/docs/runbooks/git-flow.md) |
+| Ramas | `feature/BCR-1234-add-customer-export` | `feature/customer-export`, `bcr1234`, `marcos/wip`, `dev` | [git-flow runbook](docs/runbooks/git-flow.md) |
+| Commits | `feat(api): add customer export endpoint [BCR-1234]` | `Update files`, `WIP`, `feat: export` (sin JIRA) | [commit-style rule](docs/contributing/commit-style.md) |
+| PRs | Título igual al subject del commit, base `develop`, `## Test plan` rellenado | PR a `master` directo, sin `## Test plan`, título genérico tipo "Update README" | [git-flow runbook](docs/runbooks/git-flow.md) |
 | Reviews | Esperar approval de CODEOWNERS + 1 maintainer; responder comments antes de remerge | Auto-merge sin review, "trust me", ignorar comments sin réplica | [GOVERNANCE.md](.github/GOVERNANCE.md) |
 
 Prefijos JIRA permitidos: `BCR`, `BTS`, `ID`, `MAM`, `GIT`.
@@ -48,9 +48,8 @@ Lo que se espera en cada PR:
 - `## Summary`, `## Why`, `## Test plan` rellenados — la plantilla la
   heredas automáticamente.
 - Si tocas `.claude/**`, `CLAUDE.md`, `AGENTS.md`, `.github/**` o
-  `.gitignore`: sección adicional `## Notes` explicitando el cambio. El
-  workflow `Flag sensitive paths` etiquetará el PR con `area:ai-behavior`
-  y dejará un checklist como comment.
+  `.gitignore`: sección adicional `## Notes` explicitando el cambio.
+  CODEOWNERS forzará review humano sobre esos paths.
 
 Las ramas `master`, `develop` y `release/*` están protegidas por enterprise
 rulesets. Sólo se mergea con la review aprobada.
@@ -63,7 +62,6 @@ Se aplica el [`CODE_OF_CONDUCT.md`](.github/CODE_OF_CONDUCT.md) heredado
 ## ¿Dudas?
 
 - Email directo: **`mescartin@planasa.com`**
-- Canal genérico (Slack/Teams `#digital-apps`): **pendiente de definir**.
+- Canal genérico (Slack/Teams `#brand`): **pendiente de definir**.
 - Dudas estructurales sobre doctrina, branching o convenciones:
-  [runbooks y ADRs](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/tree/master/docs)
-  en `claude-sanbox`.
+  [runbooks y ADRs](docs/) de este repo.

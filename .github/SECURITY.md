@@ -1,7 +1,7 @@
 # Política de seguridad
 
 Esta política se aplica a todos los repositorios de la
-[Planasa Digital Apps Organization](https://github.com/Planasa-Digital-Apps-Organization)
+[Planasa Brand Organization](https://github.com/Planasa-Brand-Organization)
 que no definan un `SECURITY.md` propio.
 
 ## Reportar una vulnerabilidad

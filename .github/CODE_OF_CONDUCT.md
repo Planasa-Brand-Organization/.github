@@ -1,7 +1,7 @@
 # Código de conducta
 
 Este código se aplica a todos los repositorios de la
-[Planasa Digital Apps Organization](https://github.com/Planasa-Digital-Apps-Organization)
+[Planasa Brand Organization](https://github.com/Planasa-Brand-Organization)
 que no definan un `CODE_OF_CONDUCT.md` propio. Adaptado del
 [Contributor Covenant v2.1](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
 
