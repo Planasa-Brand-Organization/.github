@@ -9,83 +9,40 @@ Repositorio especial `.github` para
 Centraliza los _defaults_ que toda la organización hereda: community files,
 plantillas de issues/PRs y la documentación de doctrina (branching, commits).
 
-Mantenedor: **Planasa Brand**. Las decisiones arquitectónicas que respaldan
-este repo viven como ADRs en [`docs/adr/`](docs/adr/).
+Mantenedor: **Planasa Brand**.
 
 ## Contenido
 
 | Categoría | Path | Función |
 | --- | --- | --- |
 | **Landing pública** | `profile/README.md` | Página del org (`github.com/<org>`). Tarjeta de visita. |
-| **Doctrina** | `docs/runbooks/`, `docs/adr/`, `docs/contributing/` | Runbook git-flow, ADRs y guías de contribución. |
+| **Doctrina** | `docs/runbooks/`, `docs/contributing/` | Runbook git-flow y guías de contribución. |
 | **Community defaults** | `.github/SECURITY.md`, `.github/GOVERNANCE.md`, `.github/SUPPORT.md`, `.github/CODE_OF_CONDUCT.md`, `.github/pull_request_template.md` | Heredados automáticamente por todos los repos del org que no tengan los suyos propios. |
 
-## Setup de un proyecto nuevo basado en `claude-sanbox`
+## Crear un repo nuevo en el org
 
-`claude-sanbox` es el template canónico (ADR
-[0002](docs/adr/0002-reusable-template-baseline.md)).
-Para bootstrappear un repo nuevo:
+1. **Crear el repo:**
 
-### 1. Crear el repo
+   ```bash
+   gh repo create Planasa-Brand-Organization/<nombre-proyecto> \
+     --internal \
+     --description "<descripción>"
+   ```
 
-```bash
-gh repo create Planasa-Brand-Organization/<nombre-proyecto> \
-  --internal \
-  --description "<descripción>"
-```
+   > Visibility `internal` es el default para producto. Public solo cuando
+   > hay justificación documentada.
 
-> Visibility `internal` es el default para producto. Public solo cuando
-> hay justificación documentada.
+2. **Community files:** se heredan automáticamente de este `.github` si el
+   repo no define los suyos. Define un `.github/CODEOWNERS` propio (no se
+   hereda).
 
-### 2. Copiar el baseline desde `claude-sanbox`
+3. **Branch protection:** `master` y `develop` deberían requerir review antes
+   de mergear. Configura los rulesets que el proyecto necesite.
 
-Clona ambos repos y copia los directorios/archivos canónicos:
-
-```bash
-# Desde la raíz del repo nuevo, clonado vacío:
-git clone https://github.com/Planasa-Brand-Organization/claude-sanbox.git /tmp/claude-sanbox
-
-cp -r /tmp/claude-sanbox/.claude .
-cp /tmp/claude-sanbox/AGENTS.md .
-cp /tmp/claude-sanbox/CLAUDE.md .
-cp -r /tmp/claude-sanbox/.github .
-cp -r /tmp/claude-sanbox/docs .
-cp /tmp/claude-sanbox/.gitignore .
-
-rm -rf /tmp/claude-sanbox
-```
-
-### 3. Ajustes específicos del proyecto
-
-- **`.github/CODEOWNERS`** — sustituir `@mescartin` por el team responsable
-  del proyecto (e.g. `@Planasa-Brand-Organization/<team-slug>`).
-- **`.claude/settings.json`** — añadir entradas al allowlist específicas
-  del proyecto. Ejemplos:
-  - `Bash(gh api repos/Planasa-Brand-Organization/<nombre-proyecto>:*)`
-  - Comandos de build/test propios del stack (ej. `Bash(flutter test:*)`).
-- **`CLAUDE.md`** — sección _Purpose_ específica del proyecto al inicio;
-  el resto de la doctrina (ramas, commits, skills) se mantiene.
-
-### 4. Branch protection y rulesets
-
-- Confirmar que los enterprise rulesets aplican al repo (heredados
-  automáticamente).
-- Configurar branch protection adicional si el proyecto lo requiere
-  (e.g. status checks específicos del CI del proyecto).
-- `master` y `develop` deben requerir _Code Owners review_.
-
-### 5. Primer commit y push
-
-Convención de bootstrap (ver
-[`docs/runbooks/git-flow.md`](docs/runbooks/git-flow.md)):
-
-```bash
-git checkout -b feature/<JIRA>-<NNN>-bootstrap-template
-git add .
-git commit -m "chore(template): bootstrap from claude-sanbox [<JIRA>-<NNN>]"
-git push -u origin feature/<JIRA>-<NNN>-bootstrap-template
-gh pr create --base develop --title "..." --body "..."
-```
+4. **Convención de ramas y commits:** ver el
+   [git-flow runbook](docs/runbooks/git-flow.md) y la
+   [commit-style rule](docs/contributing/commit-style.md). Son buenas
+   prácticas recomendadas (detalle en [`CONTRIBUTING.md`](CONTRIBUTING.md)).
 
 ## Visibility
 
@@ -105,11 +62,11 @@ Contenido visible públicamente:
 
 ## Contribuir cambios a este repo
 
-Todo cambio sigue el flujo estándar Planasa Brand:
+Sigue las buenas prácticas de [`CONTRIBUTING.md`](CONTRIBUTING.md):
 
-1. Branch `feature/<JIRA>-<NNN>-<slug>` o `hotfix/<JIRA>-<NNN>-<slug>`
-   desde `master`.
-2. PR a `develop` (cambios no urgentes) o `release/*` (cherry-pick para
-   release en curso).
-3. Review humano obligatorio (CODEOWNERS).
-4. Squash merge.
+1. Branch desde `master` (`feature/<slug>`, con sufijo JIRA si tu proyecto lo
+   usa).
+2. PR a `develop`.
+3. Review antes de mergear.
+4. `master` = código en producción; etiqueta (`vX.Y.Z`) cada versión que se
+   despliegue.

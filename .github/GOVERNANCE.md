@@ -30,12 +30,10 @@ Detalle del branching en el
 
 ## Decisiones de arquitectura (ADR)
 
-Las decisiones estructurales se registran como ADR en
-[`docs/adr/`](../docs/adr/).
-Una vez en estado **Accepted**, un ADR no se reescribe: sólo cambia su `Status`
-(p. ej. a _Superseded_ por un ADR posterior). Relevantes para este repo:
-
-- **ADR 0002** — `claude-sanbox` como plantilla canónica reutilizable.
+Las decisiones estructurales se registran como ADR (Architecture Decision
+Records) en `docs/adr/`. Una vez en estado **Accepted**, un ADR no se
+reescribe: sólo cambia su `Status` (p. ej. a _Superseded_ por un ADR
+posterior).
 
 ## Qué se hereda desde este repo
 

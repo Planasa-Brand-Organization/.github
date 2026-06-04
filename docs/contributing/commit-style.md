@@ -1,10 +1,11 @@
 ---
-description: Estilo de commits, PR y ramas para este repo. Doctrina autoritativa enforced por la skill commit-flow.
+description: Estilo recomendado de commits, PRs y ramas para los repos de Planasa Brand.
 ---
 
 # Commits
 
-Conventional Commits **obligatorio** con sufijo JIRA cuando aplica:
+Conventional Commits **recomendado**, con sufijo JIRA cuando el proyecto
+trabaja con tickets:
 
 ```
 <type>(<scope>): <description> [<JIRA>-<NNN>]
@@ -16,13 +17,14 @@ Conventional Commits **obligatorio** con sufijo JIRA cuando aplica:
 - `<type>` ∈ `feat | fix | docs | style | refactor | test | chore`.
 - `<scope>` opcional, lowercase, single token.
 - `<description>` imperativa, en inglés, ≤ 72 chars, sin punto final.
-- `[<JIRA>-<NNN>]` se auto-extrae de la rama si es `feature/*` o `hotfix/*`.
-  Para `release/*`, `develop`, `master` se omite.
+- `[<JIRA>-<NNN>]` sólo si trabajas con JIRA. Si es `feature/*` o `hotfix/*`
+  se puede auto-extraer del nombre de la rama; para `release/*`, `develop`,
+  `master` se omite. Si el proyecto no usa JIRA, omite el sufijo.
 - Cuerpo (opcional) explica el *por qué* en inglés, wraps a 72 cols, blank
   line tras el subject.
 - No commitees archivos que probablemente contengan secretos (`.env`,
   `credentials.json`). Si necesitas commitearlos, avisa primero.
-- Crea **nuevos** commits, no `--amend` salvo que el usuario lo pida.
+- Crea **nuevos** commits, no `--amend` salvo que se pida.
 
 Co-author footer:
 
@@ -30,14 +32,14 @@ Co-author footer:
 Co-Authored-By: Claude <noreply@anthropic.com>
 ```
 
-Inclúyelo cuando Claude escribió la mayoría sustantiva del cambio. Si el
-usuario sólo pidió formatear o reword, omítelo.
+Inclúyelo cuando Claude escribió la mayoría sustantiva del cambio. Si sólo se
+pidió formatear o reword, omítelo.
 
 # Pull Requests
 
 - No abras PRs sin autorización explícita.
 - Título <70 chars, imperativo, mismo formato que el commit subject.
-- Cuerpo redactado por la skill `pr-body` (de `claude-sanbox`):
+- Cuerpo con la estructura:
 
   ```markdown
   ## Summary
@@ -57,33 +59,30 @@ usuario sólo pidió formatear o reword, omítelo.
 
 - Si el diff toca secretos, permisos, CI, tokens, o cualquier archivo bajo
   `.claude/**`, `CLAUDE.md`, `AGENTS.md`, `.github/**` → sección `## Notes`
-  adicional explicitando. CODEOWNERS forzará review humano sobre esos paths.
-- Link al ticket JIRA: `https://planasa.atlassian.net/browse/<JIRA>-<NNN>`.
+  adicional explicitando.
+- Link al ticket JIRA (si aplica): `https://planasa.atlassian.net/browse/<JIRA>-<NNN>`.
 
 # Branches
 
 Modelo **git flow lite, master-based**. Playbook completo en
-[`git-flow.md`](../runbooks/git-flow.md); doctrina enforced por la skill
-`commit-flow` (de `claude-sanbox`).
+[`git-flow.md`](../runbooks/git-flow.md).
 
-Shapes válidas:
+Shapes recomendadas:
 
 ```
-feature/<JIRA>-<NNN>-<kebab-slug>
+feature/<JIRA>-<NNN>-<kebab-slug>   # o feature/<descripción> sin JIRA
 hotfix/<JIRA>-<NNN>-<kebab-slug>
 release/<MAJOR>.<MINOR>.<PATCH>
 develop
 master
 ```
 
-Prefijos JIRA permitidos (hardcoded, roadmap a Atlassian MCP):
-
-```
-BCR | BTS | ID | MAM | GIT
-```
+Prefijos JIRA habituales (si aplican): `BCR | BTS | ID | MAM | GIT`.
 
 Reglas:
 
+- `master` = código en producción; `develop` = desarrollo. Toda versión a
+  producción se etiqueta (`vX.Y.Z`).
 - Toda short-lived branch nace de `master`.
 - `feature/*` → PR a `develop` para integración, o a `release/*` para
   inclusión selectiva.
@@ -91,4 +90,4 @@ Reglas:
 - Nunca commitear ni pushear directamente a `master`, `develop` o
   `release/*`.
 - Nunca force-push a `master` ni `develop`.
-- `--force-with-lease` ok en feature branches con autorización explícita.
+- `--force-with-lease` ok en feature branches propias.
