@@ -1,18 +1,18 @@
-# Tu primera contribución a Planasa Digital Apps
+# Tu primera contribución a Planasa Brand
 
 Guía end-to-end de tu primer Pull Request, desde clonar el repo hasta el
 merge.
 
 > Esta guía es la versión **accionable**. Para la doctrina detallada (qué
 > es Conventional Commits, por qué master-based, qué hace cada ruleset)
-> ver el [git-flow runbook](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/docs/runbooks/git-flow.md)
-> y la [commit-style rule](https://github.com/Planasa-Digital-Apps-Organization/claude-sanbox/blob/master/.claude/rules/commit-style.md).
+> ver el [git-flow runbook](../runbooks/git-flow.md)
+> y la [commit-style rule](commit-style.md).
 
 ---
 
 ## 0. Prerequisitos
 
-- Acceso al org `Planasa-Digital-Apps-Organization`. Si no lo tienes,
+- Acceso al org `Planasa-Brand-Organization`. Si no lo tienes,
   pídeselo al equipo de IT.
 - Git configurado con tu email corporativo:
 
@@ -28,21 +28,20 @@ merge.
   ```
 
 - _(Recomendado)_ [Claude Code](https://claude.com/claude-code) instalado
-  con el repo clonado en local. Las skills del template (`commit-flow`,
-  `pr-body`, `adr-writer`, etc.) cablean buena parte de los pasos
-  siguientes y enforzan la doctrina automáticamente.
+  con el repo clonado en local.
 
-## 1. Encontrar el ticket
+## 1. (Opcional) Encontrar el ticket
 
-Toda contribución va asociada a un ticket JIRA. Prefijos válidos:
+Si tu proyecto trabaja con JIRA, asocia la contribución a un ticket.
+Prefijos habituales:
 
 ```
 BCR | BTS | ID | MAM | GIT
 ```
 
-Si tu trabajo no tiene ticket todavía (typo, refactor menor), crea uno
-ligero antes de empezar. El sufijo `[<JIRA>-<NNN>]` es obligatorio en
-todos los commits y se valida automáticamente.
+El sufijo `[<JIRA>-<NNN>]` en los commits es recomendado cuando hay ticket.
+Si tu proyecto **no** usa JIRA, omite este paso y nombra la rama de forma
+descriptiva.
 
 JIRA del org: <https://planasa.atlassian.net>
 
@@ -63,11 +62,6 @@ git pull
 git checkout -b feature/BCR-1234-add-customer-export
 ```
 
-> 💡 **Tip Claude**: si tienes la skill `commit-flow` cargada, pídeselo en
-> lenguaje natural — _"empieza el ticket BCR-1234, va sobre exportar
-> clientes a CSV"_. La skill crea la rama con el slug correcto y deja
-> todo listo.
-
 ![Branch list en GitHub UI tras crear la rama](images/01-create-branch.png)
 
 ## 3. Hacer el cambio
@@ -76,19 +70,12 @@ Edita los ficheros necesarios. Algunas convenciones:
 
 - **Tests cerca del cambio**: si tocas `lib/expediciones/service.dart`,
   acompáñalo con cambios en `test/expediciones/service_test.dart`.
-- **Path-scoped rules**: si el repo es Flutter, las reglas en
-  `.claude/rules/flutter-*.md` se activan automáticamente y validan
-  `dart format`, `flutter analyze` antes de cada commit.
-- **Hooks**: si el repo tiene `.claude/hooks/post-dart-edit.ps1` o
-  similar, corre tras cada `Edit`/`Write` que haga Claude.
-
-> 💡 **Tip Claude**: para diagnosis disciplinada de un bug usa la skill
-> `diagnose` (loop reproduce→minimise→fix→regression-test). Para
-> decisiones arquitectónicas no obvias, `adr-writer` (formato Nygard).
+- **Lint / format**: respeta las reglas de estilo del repo (formatters y
+  linters configurados en el proyecto) antes de cada commit.
 
 ## 4. Commits
 
-Formato obligatorio:
+Formato recomendado (Conventional Commits):
 
 ```
 <type>(<scope>): <description> [<JIRA>-<NNN>]
@@ -97,6 +84,7 @@ Formato obligatorio:
 `<type>` ∈ `feat | fix | docs | style | refactor | test | chore`.
 `<scope>` opcional, single token lowercase.
 `<description>` imperativa, ≤ 72 chars, sin punto final.
+El sufijo `[<JIRA>-<NNN>]` sólo si trabajas con JIRA.
 
 Stagea explícito (evita `git add .` o `git add -A` para no commitear
 secretos por accidente):
@@ -115,10 +103,6 @@ git commit -m "feat(expediciones): add CSV export endpoint [BCR-1234]"
 | `docs(adr): accept 0004 [ID-1237]` | `feat: export` (sin JIRA) |
 | `chore(deps): bump intl to 0.20 [BTS-12]` | `feat(api): added export.` (pasado, punto final) |
 
-> 💡 **Tip Claude**: pide _"haz commit"_ con `commit-flow` activo. La
-> skill auto-extrae el sufijo `[JIRA-NNN]` del nombre de la rama y
-> propone subject según el diff. Tú confirmas o ajustas.
-
 ## 5. Push y PR
 
 ```bash
@@ -128,10 +112,6 @@ gh pr create --base develop --web
 
 `--web` te abre el editor de GitHub con la plantilla heredada
 pre-rellenada.
-
-> 💡 **Tip Claude**: pide _"prepara el PR"_ y la skill `pr-body` genera
-> el body siguiendo el template (`## Summary / ## Why / ## Test plan`) a
-> partir del diff y commits de la rama.
 
 El cuerpo del PR debe incluir:
 
@@ -151,11 +131,8 @@ El cuerpo del PR debe incluir:
 
 Tras abrir el PR:
 
-1. **Workflows automáticos** se disparan:
-   - `Flag sensitive paths` etiqueta + comenta si tocaste paths
-     sensibles (`.claude/**`, `CLAUDE.md`, `AGENTS.md`, `.github/**`,
-     `.gitignore`).
-   - (Más workflows según el repo: tests, lint, build, security scans.)
+1. **CI del repo** (si lo tiene configurado): tests, lint, build,
+   security scans según el stack del proyecto.
 
 2. **CODEOWNERS** notifica automáticamente a los reviewers configurados
    para los paths que tocaste.
@@ -204,10 +181,10 @@ manualmente en lugar del botón "Revert".
 
 ### "Required status check is expected"
 
-Falta que un workflow obligatorio termine. Verifica que `Flag sensitive
-paths` y los demás checks hayan corrido (30s-2min típicamente). Si tras
-3 min sigue _expected_, abre la pestaña "Actions" del repo a ver si el
-workflow está failing o queued.
+Falta que un check obligatorio del repo termine. Verifica que los checks
+de CI hayan corrido (30s-2min típicamente). Si tras 3 min sigue
+_expected_, abre la pestaña "Actions" del repo a ver si algún workflow
+está failing o queued.
 
 ### "Pull request requires approval"
 
@@ -235,14 +212,6 @@ con `gh pr edit <NN> --title "<correcto>"`. Si el subject del commit es
 el problema y el PR sigue abierto, haz un commit nuevo arreglando — no
 uses `--amend` para PRs ya pusheadas (chafa la historia que reviewers
 puedan estar mirando).
-
-### El PR no se etiqueta con `area:ai-behavior` y creo que debería
-
-El workflow `Flag sensitive paths` se dispara sólo si los paths
-cambiados matchean el filtro. Verifica con `gh pr view <NN> --json
-files` que tu diff incluye al menos uno de `.claude/**`, `CLAUDE.md`,
-`AGENTS.md`, `.github/**` o `.gitignore`. Si sí, comprueba en la pestaña
-Actions que el workflow corrió.
 
 ---
 
